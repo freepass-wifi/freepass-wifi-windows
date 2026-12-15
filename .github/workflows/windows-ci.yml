@@ -126,4 +126,3 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/mock-portal/selftest.py --skip-slow
-      - run: python tools/survey/selftest.py

@@ -9,8 +9,8 @@ Windows port of [freepass-wifi/freepass-wifi](https://github.com/freepass-wifi/f
 - `windows/rust/`: the port, with its own build script (`build.ps1`) and scenario runner (`run-scenarios.py`, `diff-parse.py`). Windows crate, static CRT, hand-written parsers.
 - `spec/portals.md`: per-portal constants (SSIDs, hosts, POST path, masking keys, request byte layout, outcome rules). `spec/log-schema.json`: the log line schema.
 - `testdata/<portal>/`: response bundles, `scenarios.json` (expected outcomes) and `markers.json` (fake MAC/IP/ID that must never reach a log). Every response is hand-made and carries `synthetic` in its name.
-- `tools/mock-portal/`: loopback server replaying `testdata/` (`server.py`) its self-check (`selftest.py`) and `build.ps1` (PyInstaller one-file exe into `out/survey-exe/`, never committed).
-- `tools/survey/`: field collector for unsurveyed portals (`collect.py`: GET-only probe and page capture, HAR summary; masked summaries, raw output stays local) and its self-check (`selftest.py`).
+- `tools/mock-portal/`: loopback server replaying `testdata/` (`server.py`) and its self-check (`selftest.py`).
+- Field surveys of unsurveyed portals are done with [freepass-wifi-survey](https://github.com/freepass-wifi/freepass-wifi-survey) (Windows, macOS and Linux collector; it moved out of this repository from `tools/survey/`). Its masked summaries are written up here in `docs/portals/<name>.md`. It keeps copies of `tools/mock-portal/server.py` and `testdata/kt-starbucks/`; refresh them there when they change.
 - `tools/bench/`: `validate_log.py`, `report.py`, `compare.py` (`compare.py` was used to compare the removed ports; its other entries point at builds that no longer exist).
 - `docs/porting-plan.md`: Windows design and open questions. `docs/measurements.md`: measured results and their conditions. `docs/teardown.md`: portal analysis (upstream).
 - `README.md`: user docs in Korean, including the terms each request agrees to.
@@ -32,7 +32,7 @@ python windows/rust/run-scenarios.py
 python windows/rust/diff-parse.py
 ```
 
-`--skip-slow` skips the two slow scenarios (the full run takes about two minutes). After changing `testdata/` or `tools/mock-portal/`, run `python tools/mock-portal/selftest.py`, `python tools/survey/selftest.py` and the Rust runner. After changing `tools/survey/`, run `python tools/survey/selftest.py`. To check a log by hand: `python tools/bench/validate_log.py <log>`.
+`--skip-slow` skips the two slow scenarios (the full run takes about two minutes). After changing `testdata/` or `tools/mock-portal/`, run `python tools/mock-portal/selftest.py` and the Rust runner. To check a log by hand: `python tools/bench/validate_log.py <log>`.
 
 The scenarios only prove agreement with synthetic responses and with the reference model in `selftest.py`. The real flow can only be verified at a store. The agent logs to `%LOCALAPPDATA%\freepass-wifi\freepass-wifi.log`.
 
