@@ -1,21 +1,22 @@
 # KTX 열차 와이파이 (KTX-WiFi-Free) 포털 조사
 
-2026-12-20, 포항행 KTX 차내에서 `KTX-WiFi-Free`에 연결해 [freepass-wifi-survey](https://github.com/freepass-wifi/freepass-wifi-survey)의 수집기(macOS 27.3, Apple 실리콘)로 세 번 조사했다. 수집기는 GET만 보내고 폼을 제출하지 않았다. 세 번째 실행에서는 포털 페이지가 보여 주는 같은 호스트의 그림을 저장해 안내 문구를 읽었다. 기기 값(MAC, IP, 세션)은 적지 않는다.
+2026-12-20, 포항행 KTX 차내에서 `KTX-WiFi-Free`에 연결해 [freepass-wifi-survey](https://github.com/freepass-wifi/freepass-wifi-survey)의 수집기(macOS 27.3, Apple 실리콘)로 세 번 조사했다. 수집기는 GET만 보내고 폼을 제출하지 않았다. 세 번째 실행에서는 포털 페이지가 보여 주는 같은 호스트의 그림을 저장해 안내 문구를 읽었다. 이어서 사용자가 동의 문구를 읽고 브라우저(Brave, Chromium 계열)에서 직접 버튼을 눌러 접속했고, 그 네트워크 기록(HAR)을 수집기의 `har` 명령으로 마스킹해 [인증 흐름](#인증-흐름-har)을 확인했다. 기기 값(MAC, IP, 세션)은 적지 않는다.
 
 ## 결론
 
 - **동의 문구가 있다. 다만 링크가 아니라 그림 속 글자다.** 첫 화면의 안내 그림(`mobile22_kor.png`)이 개인정보 수집·이용을 고지하고, "접속하기" 버튼을 누르면 동의한 것으로 처리한다고 적는다. 내용은 [동의 문구](#동의-문구)에 있다. 별도의 약관 페이지나 링크는 없다.
 - 이 프로젝트의 규칙은 "약관 링크를 확인한 포털만 지원 목록에 올린다"이다. 링크 대신 그림으로 고지하는 포털을 그 규칙에 맞는 것으로 볼지는 사용자가 정할 일이다. **그 결정 전까지 지원 대상이 아니다.**
 - 인증은 버튼 한 번이다. 폼의 `UserName`과 `Password`가 둘 다 기기 MAC으로 미리 채워져 있고, 안내 그림을 누르면 `document.form1.submit()`으로 같은 주소에 POST한다. 사용자가 입력하는 값은 없다.
+- 성공하면 포털이 브라우저를 게이트웨이의 `:10000/logon`으로 보내고, 게이트웨이가 `anylink4.cgi?res=success&…&timeleft=7200`으로 302한다. 성공 페이지 제목은 "Logged in to Wi-Fi Network"이고, 같은 브라우저의 `captive.apple.com` 탭은 "Success"를 보였다. 세션은 2시간(7200초)으로 보인다.
 - 안내는 `KTX-WiFi-Secure`(WPA2-Enterprise, PEAP) 이용을 권한다. 그 공용 계정 값은 포털 그림에 공개되어 있지만 이 문서에는 옮기지 않는다. `KTX-WiFi-Secure`는 포털이 아니라 802.1X라 이 도구의 대상이 아니다.
 
 ## 확인된 것과 아닌 것
 
 | | |
 |---|---|
-| 확인됨 | 탐지 요청의 302와 리디렉션 주소 형식, 안내 페이지 HTML과 폼, `wifi7.php`(이용 안내), 안내 그림의 문구 |
-| 확인 못 함 | 폼 POST의 응답과 성공 판정, 인증 뒤 탐지 요청의 응답, 세션 유지 시간(그림은 "접속 24시간 후 정보 삭제"라고만 적는다), 열차·편성마다 포털 서버가 같은지, 다른 OS(Windows)에서의 탐지 요청 결과 |
-| 가설 | 게이트웨이가 CoovaChilli 계열의 UAM 구조라는 것(`uamip`, `uamport`, `challenge`, `res=notyet`에서 읽은 추정). 서버 헤더는 `AnyLink`다 |
+| 확인됨 | 탐지 요청의 302와 리디렉션 주소 형식, 안내 페이지 HTML과 폼, `wifi7.php`(이용 안내), 안내 그림의 문구, 폼 POST부터 `res=success`까지의 요청 순서와 상태 코드(HAR), 인증 뒤 `captive.apple.com`이 "Success"를 돌려준 것(브라우저 화면) |
+| 확인 못 함 | POST 200 응답 본문(1331바이트)이 `/logon`으로 보내는 방식(meta refresh인지 스크립트인지), `/logon`의 `password`가 MAC 그대로인지 `challenge`로 계산한 값인지(마스킹된 요약이라 보이지 않는다), 첫 POST 세 번과 네 번째 POST(302)가 실패한 원인, 세션이 끝난 뒤의 동작, 열차·편성마다 포털 서버가 같은지, Windows에서의 탐지 요청 결과 |
+| 가설 | 게이트웨이가 CoovaChilli 계열의 UAM 구조이고, `anylink4.cgi`가 `challenge`와 비밀값으로 `/logon`의 `password`를 계산해 내려준다는 것(CoovaChilli의 일반적인 UAM 흐름과 요청 모양이 같다). 서버 헤더는 `AnyLink`다 |
 
 ## 흐름
 
@@ -31,7 +32,28 @@
 |---|---|---|
 | 1 | `GET captive.apple.com/hotspot-detect.html` | 302 |
 | 2 | `GET <portal>/anylink4.cgi?res=notyet&…` | 200, 안내 페이지와 폼 |
-| 3 | `POST <portal>/anylink4.cgi?res=notyet&…` (같은 주소) | 수집기는 보내지 않았다. 응답 미확인 |
+| 3 | `POST <portal>/anylink4.cgi?res=notyet&…` (같은 주소) | 200, 1331바이트. 아래 HAR 참고 |
+| 4 | `GET <uamip>:10000/logon?username=…&password=…&userurl=…` | 302 |
+| 5 | `GET <portal>/anylink4.cgi?res=success&uamip=…&uamport=…&uid=…&timeleft=…&userurl=…&nasid=…&redirurl=…&mac=…&apmac=…&ssid=…&vlan=…&sg=…` | 200, "Logged in to Wi-Fi Network" |
+
+## 인증 흐름 (HAR)
+
+2026-12-21, 브라우저 기록 29건 중 문서·스크립트 16건. 그림과 CSS는 수집기가 뺐다.
+
+| # | 요청 | 결과 | 비고 |
+|---|---|---|---|
+| 1–2 | `GET http://<portal>/anylink4.cgi?res=notyet…` | 307 → `https://` 실패 | 브라우저의 HTTPS 자동 전환(`Non-Authoritative-Reason` 헤더). 포털은 HTTPS를 받지 않는다 |
+| 3–4 | 같은 주소를 `http://`로, `jquery-latest.min.js` | 200 | 안내 페이지 |
+| 5–7 | `POST` 폼 | 상태 0(응답 없음) | 원인 미확인. 열차 안 연결 끊김일 수 있다 |
+| 8 | `POST` 폼 | 302 → `res=notyet` 주소 | 인증되지 않고 처음 페이지로 돌아간 것으로 보인다 |
+| 9–12 | 안내 페이지 다시 열기 | 307·0·0 뒤 200 | 1–4와 같다 |
+| 14 | `POST` 폼 | **200**, 1331바이트 | 필드는 페이지 폼과 같고 `sel_language`가 끝에 붙는다 |
+| 15 | `GET <uamip>:10000/logon?username&password&userurl` | **302** → `res=success` | `uamip`는 게이트웨이의 사설 주소, `uamport`는 10000 |
+| 16 | `GET <portal>/anylink4.cgi?res=success&…&uid=…&timeleft=…` | 200 | 성공 페이지. 이 기록에서는 `uid`가 기기 MAC과 같은 값이었다 |
+
+- 성공 페이지는 다른 포털 주소(같은 대역의 공인 IP)에서 왔다. 포털 주소는 최소 두 개다.
+- POST의 `Content-Type`은 `application/x-www-form-urlencoded`이다. 요청에 쿠키는 없고 응답도 쿠키를 주지 않는다.
+- 폼 POST에는 브라우저가 붙이는 `sel_language` 필드가 하나 더 있다. 페이지 폼의 `<select>` 값이다.
 
 ## 동의 문구
 
@@ -51,5 +73,7 @@
 ## 이식할 경우 정할 것
 
 - SSID 목록(`KTX-WiFi-Free`. 다른 노선이나 SRT는 미조사).
-- POST 대상 호스트 검증: 포털 주소가 공인 IP 하나로만 보였다. 이름이 없으므로 리디렉션이 가리킨 주소와 같은지로 검증해야 한다.
-- 성공 판정: 인증 뒤 탐지 요청이 가로채이지 않는지로 볼지, `anylink4.cgi`의 `res=success` 같은 응답으로 볼지. HAR로 확인이 필요하다.
+- POST 대상 호스트 검증: 포털은 이름 없는 공인 IP이고 최소 두 개다. 리디렉션이 가리킨 주소와 같은지로 검증해야 한다.
+- `/logon`으로 가는 단계: POST 200 응답에서 `/logon` 주소를 읽어 따라가야 한다. 응답 본문 형식은 아직 모른다. 게이트웨이 주소(`uamip:uamport`)가 리디렉션 쿼리의 값과 같은지 검증해야 한다.
+- 성공 판정 후보: `/logon`의 302가 `res=success`를 가리키는 것, 그리고 그 뒤 탐지 요청이 가로채이지 않는 것. 브라우저 기록에서는 둘 다 성립했다.
+- 실패 처리: 이번 기록에서 POST 네 번이 실패했다. 재시도 횟수와 간격을 정해야 한다.
