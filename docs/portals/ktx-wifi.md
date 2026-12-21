@@ -70,6 +70,13 @@
 
 리디렉션과 폼 주소의 쿼리 키: `res`, `uamip`, `uamport`, `challenge`, `userurl`, `nasid`, `mac`, `apmac`, `ssid`, `vlan`, `sg`. 이 중 `mac`, `apmac`, `nasid`, `challenge`, `sg`는 기기·장비·세션 값이다. 키가 확정되기 전까지는 모든 값을 마스킹한다는 규칙을 그대로 따른다. 폼의 `UserName`, `Password`는 기기 MAC이므로 로그에 남기지 않는다.
 
+## 다른 열차: Korail-WiFi-Free (ITX-마음)
+
+2026-12-21, ITX-마음(EMU-150, 다원시스 제작) 차내의 `Korail-WiFi-Free`에서 같은 수집기(macOS)로 조사했다. 탐지 요청 세 개가 모두 정상 응답을 받았다(`captive.apple.com` 200, `msftconnecttest.com` 200, `connectivitycheck.gstatic.com` 204). **가로채는 포털이 없고, 연결하면 바로 인터넷이 된다.** 이 도구가 할 일이 없다.
+
+- 이 노트북은 같은 날 다른 열차의 `KTX-WiFi-Free`에서 인증한 적이 있다. SSID와 게이트웨이가 달라 그 인증이 이어졌을 가능성은 낮지만 따로 배제하지는 않았다. macOS의 비공개 Wi-Fi 주소는 SSID마다 달라 MAC도 달랐을 것이다.
+- 한 편성, 한 번의 조사다. 다른 ITX-마음 편성이나 다른 차종의 `Korail-WiFi-Free`도 같은지는 모른다.
+
 ## 이식할 경우 정할 것
 
 - SSID 목록(`KTX-WiFi-Free`. 다른 노선이나 SRT는 미조사).
