@@ -74,6 +74,8 @@
 
 2026-12-21, ITX-마음(EMU-150, 다원시스 제작) 차내의 `Korail-WiFi-Free`에서 같은 수집기(macOS)로 조사했다. 탐지 요청 세 개가 모두 정상 응답을 받았다(`captive.apple.com` 200, `msftconnecttest.com` 200, `connectivitycheck.gstatic.com` 204). **가로채는 포털이 없고, 연결하면 바로 인터넷이 된다.** 이 도구가 할 일이 없다.
 
+- 장비와 SSID: ITX-마음의 와이파이는 KT(옛 한국통신)에서 임대한 장비이고, 철도 쪽 특수 계약이 적용되어 `Korail-WiFi-Free` SSID를 띄운다(Heon이 열차에서 직접 확인). 같은 KT 장비인 `KT_starbucks`와 달리 동의 포털이 없는 것은 이 계약 때문으로 보인다.
+
 - 이 노트북은 같은 날 다른 열차의 `KTX-WiFi-Free`에서 인증한 적이 있다. SSID와 게이트웨이가 달라 그 인증이 이어졌을 가능성은 낮지만 따로 배제하지는 않았다. macOS의 비공개 Wi-Fi 주소는 SSID마다 달라 MAC도 달랐을 것이다.
 - 한 편성, 한 번의 조사다. 다른 ITX-마음 편성이나 다른 차종의 `Korail-WiFi-Free`도 같은지는 모른다.
 
