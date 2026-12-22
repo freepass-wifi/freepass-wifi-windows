@@ -121,7 +121,8 @@ pub fn autostart_registered() -> bool {
 pub fn set_autostart(command: &str) -> bool {
     unsafe {
         let mut key = HKEY::default();
-        if RegOpenKeyExW(HKEY_CURRENT_USER, RUN_KEY, None, KEY_WRITE, &mut key).0 != 0 {
+        // A new account may not have the Run key yet.
+        if RegCreateKeyExW(HKEY_CURRENT_USER, RUN_KEY, None, None, REG_OPTION_NON_VOLATILE, KEY_WRITE, None, &mut key, None).0 != 0 {
             return false;
         }
         let data = wide(command);

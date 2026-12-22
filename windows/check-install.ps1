@@ -34,7 +34,7 @@ Check 'reinstall while the exe is in use' (Install)
 $hold.Close()
 
 Switch-Agent on
-$run = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+$run = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue
 Check 'on registers autostart' ($run.'freepass-wifi' -eq "`"$exe`" run")
 if ((Get-Service WlanSvc -ErrorAction SilentlyContinue).Status -eq 'Running') {
     $old = Get-AgentId
