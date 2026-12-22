@@ -6,6 +6,7 @@ Windows port of [freepass-wifi/freepass-wifi](https://github.com/freepass-wifi/f
 
 - `.github/workflows/windows-ci.yml` (build and scenarios) and `windows-release.yml` (tags `vX.Y.Z`, published releases; `vX.Y.Z-suffix` as prereleases).
 - The macOS program is not in this repository. The port is translated from `Sources/freepass-wifi.swift` in [freepass-wifi/freepass-wifi-macos](https://github.com/freepass-wifi/freepass-wifi-macos) (the same file was in this repository's history until it was removed).
+- `windows/install.ps1`: the installer shipped in the release zip. `windows/check-install.ps1`: its check, which also runs `on` and `off`.
 - `windows/rust/`: the port, with its own build script (`build.ps1`) and scenario runner (`run-scenarios.py`, `diff-parse.py`). Windows crate, static CRT, hand-written parsers.
 - `spec/portals.md`: per-portal constants (SSIDs, hosts, POST path, masking keys, request byte layout, outcome rules). `spec/log-schema.json`: the log line schema.
 - `testdata/<portal>/`: response bundles, `scenarios.json` (expected outcomes) and `markers.json` (fake MAC/IP/ID that must never reach a log). Every response is hand-made and carries `synthetic` in its name.
@@ -36,11 +37,11 @@ python windows/rust/diff-parse.py
 
 The scenarios only prove agreement with synthetic responses and with the reference model in `selftest.py`. The real flow can only be verified at a store. The agent logs to `%LOCALAPPDATA%\freepass-wifi\freepass-wifi.log`.
 
-Do not run `on`, `off` or `run`, register the HKCU Run value, or change Wi-Fi state while developing. Only `status` and read-only queries are allowed. Test through the test build's `scenario` entry point against the mock portal.
+Do not run `on`, `off` or `run`, register the HKCU Run value, or change Wi-Fi state while developing. Only `status` and read-only queries are allowed. Test through the test build's `scenario` entry point against the mock portal. Leave `windows/check-install.ps1` to `windows-ci` or a PC the user set aside for it.
 
 ## Release
 
-GitHub Releases carry the Rust exe as `freepass-wifi-windows-x64.zip` with a `sha256sum`-style `.sha256`, the format the project's one-line installer (`install.ps1` in [freepass-wifi/freepass-wifi](https://github.com/freepass-wifi/freepass-wifi), planned) reads from the latest release. A `vX.Y.Z` tag publishes a release and marks it latest; `vX.Y.Z-suffix` publishes a prerelease. The tag's `X.Y.Z` must equal `version` in `windows/rust/Cargo.toml`. Pushing a tag is outward-facing: only on the user's request. No code signing is chosen.
+GitHub Releases carry the Rust exe and `windows/install.ps1` as `freepass-wifi-windows-amd64.zip` with a `sha256sum`-style `.sha256`, the format the project's one-line installer (`install.ps1` in [freepass-wifi/freepass-wifi](https://github.com/freepass-wifi/freepass-wifi), planned) reads from the latest release. A `vX.Y.Z` tag publishes a release and marks it latest; `vX.Y.Z-suffix` publishes a prerelease. The tag's `X.Y.Z` must equal `version` in `windows/rust/Cargo.toml`. Pushing a tag is outward-facing: only on the user's request. No code signing is chosen.
 
 macOS and Linux releases live in their own repositories. Shared rules for every OS: [CONTRIBUTING.md](https://github.com/freepass-wifi/freepass-wifi/blob/main/CONTRIBUTING.md).
 

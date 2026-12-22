@@ -34,7 +34,9 @@ Rust로 소스에서 빌드합니다. 필요한 도구와 빌드 방법은 [wind
 
 `windows\rust\build.ps1 -Release`가 `windows\rust\bin\freepass-wifi.exe`를 만듭니다. 서명되지 않은 실행 파일입니다.
 
-`vX.Y.Z` 태그를 올리면 GitHub Actions가 같은 빌드를 만들어 릴리스에 `freepass-wifi-windows-x64.zip`(실행 파일과 LICENSE)과 `freepass-wifi-windows-x64.zip.sha256`을 올립니다. 내려받은 뒤 `.sha256`의 값과 `Get-FileHash freepass-wifi-windows-x64.zip`의 값이 같은지 확인해 주세요.
+`vX.Y.Z` 태그를 올리면 GitHub Actions가 같은 빌드를 만들어 릴리스에 `freepass-wifi-windows-amd64.zip`(실행 파일, `install.ps1`, LICENSE)과 `freepass-wifi-windows-amd64.zip.sha256`을 올립니다. 내려받은 뒤 `.sha256`의 값과 `Get-FileHash freepass-wifi-windows-amd64.zip`의 값이 같은지 확인해 주세요.
+
+압축을 풀고 그 폴더에서 `powershell -ExecutionPolicy Bypass -File install.ps1`을 실행하면 `%LOCALAPPDATA%\Programs\freepass-wifi`에 설치하고 사용자 PATH에 추가합니다. 켜지는 않으므로, 새 터미널에서 `freepass-wifi on`을 실행합니다.
 
 ## 명령
 
@@ -45,7 +47,7 @@ Rust로 소스에서 빌드합니다. 필요한 도구와 빌드 방법은 [wind
 | `freepass-wifi status` | 상태만 출력합니다. 아무것도 바꾸지 않습니다. |
 
 관리자 권한은 필요하지 않습니다. 에이전트는 사용자 계정당 하나만 실행됩니다.
-지우려면 `freepass-wifi off`를 실행한 뒤 실행 파일과 로그 폴더를 지웁니다.
+지우려면 `freepass-wifi off`를 실행한 뒤 설치 폴더와 로그 폴더(`%LOCALAPPDATA%\freepass-wifi`)를 지우고, 사용자 PATH에서 설치 폴더를 뺍니다.
 
 ## 동작
 
@@ -73,7 +75,7 @@ Windows 판은 Rust 한 가지입니다([windows/rust](windows/rust/README.md), 
 - 시나리오에 쓴 응답은 매장에서 받은 것이 아니라 [포털 분석](docs/teardown.md)과 원작(macOS 판)의 코드에 맞춰 손으로 만든 것입니다.
 - 실제 와이파이에 연결된 상태에서 연결 알림이 와이파이 이름을 주는지 확인하지 못했습니다. Windows의 위치 접근 권한이 꺼져 있을 때의 동작도 모릅니다.
 - 요청이 실제로 와이파이로 나가는지(`IP_UNICAST_IF`, 유선과 함께 연결된 경우 포함) 확인하지 못했습니다. 모의 포털 시험은 이 부분을 건너뜁니다.
-- `on`, `off`와 에이전트 본체, 자동 시작 등록과 삭제, 실패했을 때 브라우저를 여는 동작은 **한 번도 실행해 보지 않았습니다.** 지금까지 실행한 것은 `status`와 시험 빌드의 시험용 명령뿐입니다.
+- 에이전트 본체, 로그온 때의 자동 시작, 실패했을 때 브라우저를 여는 동작은 **아직 확인하지 못했습니다.** 설치와 `on`의 자동 시작 등록, `off`는 와이파이가 없는 CI에서만 확인했습니다.
 - 요청은 원작과 같은 바이트로 보냅니다(macOS Safari의 User-Agent 포함). 포털이 Windows 기기에서 온 이 요청을 받아들이는지 모릅니다.
 - 콘솔 프로그램이라 로그온 때 자동 시작되면 콘솔 창이 잠깐 보일 수 있습니다.
 - 서명하지 않은 실행 파일입니다.

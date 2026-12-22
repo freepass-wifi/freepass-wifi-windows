@@ -5,6 +5,7 @@
 #
 # Scenario tests use only the test build's `scenario` entry point against tools/mock-portal on loopback.
 # They never run on/off/run, never write the HKCU Run value, never touch Wi-Fi (see AGENTS.md).
+# Only the install check runs on/off; the runner is discarded.
 #
 # Each build script already fails the release build if test-hook strings (FREEPASS_TEST...) are in the
 # release exe, so a failed "Build" step is also that check failing. Nothing here duplicates it.
@@ -102,6 +103,9 @@ jobs:
       # The hand-written parsers against Python re (testdata files plus random mutations).
       - name: Parser diff
         run: python windows/rust/diff-parse.py
+
+      - name: Install check (release build)
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows/check-install.ps1
 
       # Logs and the report contain only synthetic marker values (testdata/*/markers.json).
       - name: Keep scenario logs
