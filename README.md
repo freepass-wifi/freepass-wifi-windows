@@ -34,7 +34,9 @@ Rust로 소스에서 빌드합니다. 필요한 도구와 빌드 방법은 [wind
 
 `windows\rust\build.ps1 -Release`가 `windows\rust\bin\freepass-wifi.exe`를 만듭니다. 서명되지 않은 실행 파일입니다.
 
-`vX.Y.Z` 태그를 올리면 GitHub Actions가 같은 빌드를 만들어 릴리스에 `freepass-wifi-windows-x64.zip`(실행 파일과 LICENSE)과 `freepass-wifi-windows-x64.zip.sha256`을 올립니다. 내려받은 뒤 `.sha256`의 값과 `Get-FileHash freepass-wifi-windows-x64.zip`의 값이 같은지 확인해 주세요.
+`vX.Y.Z` 태그를 올리면 GitHub Actions가 같은 빌드를 만들어 릴리스에 `freepass-wifi-windows-amd64.zip`(실행 파일, `install.ps1`, LICENSE)과 `freepass-wifi-windows-amd64.zip.sha256`을 올립니다. 내려받은 뒤 `.sha256`의 값과 `Get-FileHash freepass-wifi-windows-amd64.zip`의 값이 같은지 확인해 주세요.
+
+압축을 풀고 그 폴더에서 `powershell -ExecutionPolicy Bypass -File install.ps1`을 실행하면 `%LOCALAPPDATA%\Programs\freepass-wifi`에 설치하고 사용자 PATH에 추가합니다. 켜지는 않으므로, 새 터미널에서 `freepass-wifi on`을 실행합니다.
 
 ## 명령
 
@@ -45,7 +47,7 @@ Rust로 소스에서 빌드합니다. 필요한 도구와 빌드 방법은 [wind
 | `freepass-wifi status` | 상태만 출력합니다. 아무것도 바꾸지 않습니다. |
 
 관리자 권한은 필요하지 않습니다. 에이전트는 사용자 계정당 하나만 실행됩니다.
-지우려면 `freepass-wifi off`를 실행한 뒤 실행 파일과 로그 폴더를 지웁니다.
+지우려면 `freepass-wifi off`를 실행한 뒤 설치 폴더와 로그 폴더(`%LOCALAPPDATA%\freepass-wifi`)를 지우고, 사용자 PATH에서 설치 폴더를 뺍니다.
 
 ## 동작
 

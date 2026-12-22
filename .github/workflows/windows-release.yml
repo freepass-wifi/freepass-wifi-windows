@@ -1,9 +1,9 @@
 # Windows release: build the Rust release exe and publish it as a GitHub Release.
 #
-# Format read by the project's one-line installer (install.ps1 in freepass-wifi/freepass-wifi, issue #4):
+# Format read by the project's one-line installer (CONTRIBUTING.md in freepass-wifi/freepass-wifi):
 #   - tag vX.Y.Z, published (not draft) release, marked latest;
-#   - one asset freepass-wifi-windows-x64.zip (freepass-wifi.exe + LICENSE) and
-#     freepass-wifi-windows-x64.zip.sha256 in sha256sum format ("<hex>  <file name>").
+#   - one asset freepass-wifi-windows-amd64.zip (freepass-wifi.exe + install.ps1 + LICENSE) and
+#     freepass-wifi-windows-amd64.zip.sha256 in sha256sum format ("<hex>  <file name>").
 # A tag with a suffix (vX.Y.Z-rc.1, vX.Y.Z-test.1) is published as a prerelease, which GitHub's
 # "latest release" skips, so test tags never reach the installer.
 #
@@ -35,6 +35,7 @@ permissions:
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
+  ASSET: freepass-wifi-windows-amd64.zip
 
 # One release run per tag at a time; never cancel a run that is uploading.
 concurrency:
@@ -92,22 +93,21 @@ jobs:
 
       - name: Zip and checksum
         run: |
-          zip_name="freepass-wifi-windows-x64.zip"
           mkdir -p "$RUNNER_TEMP/stage" "$RUNNER_TEMP/dist"
           cp "${{ matrix.exe }}" "$RUNNER_TEMP/stage/freepass-wifi.exe"
-          cp LICENSE "$RUNNER_TEMP/stage/LICENSE"
-          STAGE="$(cygpath -w "$RUNNER_TEMP/stage")" ZIP="$(cygpath -w "$RUNNER_TEMP/dist/$zip_name")" \
+          cp windows/install.ps1 LICENSE "$RUNNER_TEMP/stage/"
+          STAGE="$(cygpath -w "$RUNNER_TEMP/stage")" ZIP="$(cygpath -w "$RUNNER_TEMP/dist/$ASSET")" \
             powershell -NoProfile -Command 'Compress-Archive -Path (Join-Path $env:STAGE "*") -DestinationPath $env:ZIP -CompressionLevel Optimal'
           # Text-mode sha256sum line "<hex>  <name>", written explicitly. Git Bash's sha256sum on Windows
           # writes " *<name>" (binary mode) and prefixes the line with "\" when the path holds a backslash
           # ($RUNNER_TEMP is D:\a\_temp), so hash the bare name inside the folder and check the result.
           cd "$RUNNER_TEMP/dist"
-          hash=$(sha256sum "$zip_name" | cut -d' ' -f1)
+          hash=$(sha256sum "$ASSET" | cut -d' ' -f1)
           hash="${hash#\\}"
           printf '%s' "$hash" | grep -Eq '^[0-9a-f]{64}$' || { echo "::error::bad sha256 '$hash'"; exit 1; }
-          printf '%s  %s\n' "$hash" "$zip_name" > "$zip_name.sha256"
-          cat "$zip_name.sha256"
-          sha256sum -c "$zip_name.sha256"
+          printf '%s  %s\n' "$hash" "$ASSET" > "$ASSET.sha256"
+          cat "$ASSET.sha256"
+          sha256sum -c "$ASSET.sha256"
           cd "$GITHUB_WORKSPACE"
           ls -l "$RUNNER_TEMP/dist"
 
@@ -137,7 +137,7 @@ jobs:
           dist="$RUNNER_TEMP/dist"
           ls -l "$dist"
           [ "$(ls "$dist" | wc -l)" -eq 2 ] || { echo "::error::expected exactly the zip and its .sha256"; exit 1; }
-          for f in freepass-wifi-windows-x64.zip freepass-wifi-windows-x64.zip.sha256; do
+          for f in "$ASSET" "$ASSET.sha256"; do
             [ -f "$dist/$f" ] || { echo "::error::$f is missing"; exit 1; }
           done
 
@@ -151,7 +151,7 @@ jobs:
             echo
             echo "- The exe is NOT code-signed. Windows SmartScreen may warn on first run (\"Windows protected your PC\")."
             echo "  Check the SHA-256 below against the .sha256 file before running."
-            echo "- freepass-wifi-windows-x64.zip: the Rust port (win-x64, no runtime needed) and LICENSE."
+            echo "- $ASSET: the Rust port (64-bit x86, no runtime needed), install.ps1 and LICENSE."
             echo "- Only the release builds are included (no test hooks). This workflow does not run the scenario tests;"
             echo "  see the windows-ci run for the same commit."
             echo "- Terms each request agrees to: see README.md."
@@ -166,7 +166,7 @@ jobs:
 
           # Draft first so the release never appears without its assets, then publish.
           gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-          gh release upload "$TAG" "$dist/freepass-wifi-windows-x64.zip" "$dist/freepass-wifi-windows-x64.zip.sha256"
+          gh release upload "$TAG" "$dist/$ASSET" "$dist/$ASSET.sha256"
           if [ "$PRERELEASE" = "true" ]; then
             gh release edit "$TAG" --draft=false --prerelease --latest=false
           else
