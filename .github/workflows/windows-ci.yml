@@ -5,7 +5,7 @@
 #
 # Scenario tests use only the test build's `scenario` entry point against tools/mock-portal on loopback.
 # They never run on/off/run, never write the HKCU Run value, never touch Wi-Fi (see AGENTS.md).
-# Only the install check runs on/off, with the release build: the runner is thrown away afterwards.
+# Only the install check runs on/off; the runner is discarded.
 #
 # Each build script already fails the release build if test-hook strings (FREEPASS_TEST...) are in the
 # release exe, so a failed "Build" step is also that check failing. Nothing here duplicates it.
